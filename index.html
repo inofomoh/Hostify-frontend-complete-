@@ -1,0 +1,128 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Hostify AI Tools</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 40px;
+      background-color: #f0f0f5;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 2.2em;
+      margin-bottom: 20px;
+    }
+
+    select, input, button {
+      padding: 12px;
+      font-size: 1em;
+      margin: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    #result {
+      margin-top: 30px;
+      font-size: 1.1em;
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      white-space: pre-line;
+      min-height: 120px;
+    }
+
+    .typing {
+      border-right: 2px solid black;
+      animation: blink 0.7s infinite;
+    }
+
+    @keyframes blink {
+      0% { border-color: transparent; }
+      50% { border-color: black; }
+      100% { border-color: transparent; }
+    }
+  </style>
+</head>
+<body>
+  <h1>🧠 Hostify AI Tools</h1>
+
+  <select id="toolSelect">
+    <option value="General AI">🤖 General AI Prompt</option>
+    <option value="Website">✨ Generate Website</option>
+    <option value="Fix Code">🛠️ Fix Code</option>
+    <option value="Translate">🌍 Translate</option>
+  </select>
+  <br/>
+
+  <input type="text" id="promptInput" placeholder="Type your prompt here..." size="60" />
+  <br/>
+  <button onclick="sendPrompt()">Send</button>
+
+  <div id="result" class="typing">Waiting for input...</div>
+
+  <script>
+    const BACKEND_URL = "https://hostify-backend-1.onrender.com";
+
+    function buildFinalPrompt(tool, userInput) {
+      switch (tool) {
+        case "Website":
+          return `Create a full HTML/CSS/JS website: ${userInput}`;
+        case "Fix Code":
+          return `Fix this code: ${userInput}`;
+        case "Translate":
+          return `Translate this: ${userInput}`;
+        default:
+          return userInput;
+      }
+    }
+
+    async function sendPrompt() {
+      const tool = document.getElementById("toolSelect").value;
+      const userInput = document.getElementById("promptInput").value;
+      const finalPrompt = buildFinalPrompt(tool, userInput);
+
+      const resultEl = document.getElementById("result");
+      resultEl.textContent = "Thinking...";
+
+      try {
+        const response = await fetch(`${BACKEND_URL}/generate`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ prompt: finalPrompt }),
+        });
+
+        const data = await response.json();
+
+        typeEffect(data.result || "No response received.");
+      } catch (error) {
+        resultEl.textContent = "Error: " + error.message;
+      }
+    }
+
+    function typeEffect(text, i = 0) {
+      const resultEl = document.getElementById("result");
+      if (i < text.length) {
+        resultEl.textContent = text.slice(0, i + 1);
+        setTimeout(() => typeEffect(text, i + 1), 25);
+      } else {
+        resultEl.classList.remove("typing");
+      }
+    }
+  </script>
+</body>
+</html>
